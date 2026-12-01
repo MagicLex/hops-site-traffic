@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,">
+  <title>Site traffic</title>
+  <script>
+    // Relative URLs resolve against the proxy mount only with a trailing slash.
+    if (!location.pathname.endsWith("/")) location.replace(location.pathname + "/" + location.search);
+  </script>
+  <script>
+    // Theme before first paint: the saved choice, else the system's.
+    (() => {
+      const saved = localStorage.getItem("theme");
+      const dark = saved ? saved === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+    })();
+  </script>
+  <link rel="stylesheet" href="static/app.css">
+  <script src="static/vendor/chart.umd.min.js"></script>
+  <script src="static/chart-theme.js"></script>
+  <script type="module" src="static/app.js"></script>
+</head>
+<body>
+  <header class="band">
+    <div class="brand">
+      <span class="logo" aria-hidden="true"><i></i><i></i><i></i></span>
+      <div>
+        <h1>Site traffic</h1>
+        <div class="sub" id="period">Google Analytics</div>
+      </div>
+    </div>
+    <nav class="nav"><a href="#traffic" id="nav-traffic" aria-current="page">Traffic</a><a href="#about" id="nav-about">About</a></nav>
+    <button type="button" id="theme" class="switch" role="switch" aria-checked="false" aria-label="Dark mode">
+      <span class="switch-track"><span class="switch-thumb"></span></span>
+      <span class="switch-label">Dark</span>
+    </button>
+    <form id="filter" class="filter">
+      <label for="range">Period</label>
+      <select id="range" name="range">
+        <option value="all">All time</option>
+        <option value="365">Last 365 days</option>
+        <option value="90">Last 90 days</option>
+        <option value="30">Last 30 days</option>
+      </select>
+    </form>
+  </header>
+  <div class="hero" role="img" aria-label="Steel truss of the Market Street Bridge over the river"></div>
+  <main id="view-traffic">
+    <section class="stats">
+      <div class="stat"><div class="label">Sessions</div><div class="value" id="sessions">–</div></div>
+      <div class="stat"><div class="label">Active users</div><div class="value" id="users">–</div></div>
+      <div class="stat"><div class="label">Conversions</div><div class="value accent" id="conversions">–</div></div>
+      <div class="stat"><div class="label">Countries</div><div class="value" id="countries">–</div></div>
+    </section>
+    <section>
+      <h2>Sessions</h2>
+      <div class="chart tall"><canvas id="series" aria-label="Sessions over time"></canvas></div>
+    </section>
+    <section class="split">
+      <div>
+        <h2>Channels</h2>
+        <div class="table-wrap">
+          <table id="channels">
+            <thead><tr><th>Channel</th><th>Share</th><th class="num">Sessions</th><th class="num">Conversions</th></tr></thead>
+            <tbody><tr><td colspan="4"><div class="loading"></div><div class="loading"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <h2>Top countries</h2>
+        <div class="table-wrap">
+          <table id="countries-table">
+            <thead><tr><th>Country</th><th>Share</th><th class="num">Sessions</th><th class="num">Conversions</th></tr></thead>
+            <tbody><tr><td colspan="4"><div class="loading"></div><div class="loading"></div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <main id="view-about" class="prose" hidden>
+    <section>
+      <h2>What the figures mean</h2>
+      <dl>
+        <dt>Sessions</dt>
+        <dd>Visits to the site. One person can make several.</dd>
+        <dt>Active users</dt>
+        <dd>Visitors who were active on the site in the period.</dd>
+        <dt>Conversions</dt>
+        <dd>Key events completed, as defined in Google Analytics.</dd>
+        <dt>Channel</dt>
+        <dd>Where a session came from: Direct, Organic Search, Organic Social, Paid Social, Email, Referral or Unassigned (no source known).</dd>
+        <dt>Share</dt>
+        <dd>A channel's or country's part of all sessions in the selected period.</dd>
+      </dl>
+    </section>
+    <section>
+      <h2>Periods</h2>
+      <p>The periods count back from the latest day that has traffic, not from today. Up to 90 days the chart shows one point per day, beyond that one bar per month.</p>
+    </section>
+    <section>
+      <h2>Where the data comes from</h2>
+      <ol class="steps">
+        <li><strong>Google Analytics 4</strong> holds the raw traffic of the property.</li>
+        <li>The <code>google_analytics</code> data source in Hopsworks copies a daily traffic report, one file per day.</li>
+        <li>The data table <code>ga_google_analytics_traffic</code> reads those files in place: date, channel, country, sessions, active users, conversions.</li>
+        <li>This site reads that table and adds the figures up.</li>
+      </ol>
+    </section>
+    <section>
+      <h2>How fresh it is</h2>
+      <p>Hopsworks loads a new report once a day, so the figures are at most one day old, not live. The site rereads the table every 10 minutes. A day with no visits has no row, so the latest date shown can be earlier than the latest load.</p>
+    </section>
+  </main>
+  <footer class="credit">Header photo: Market Street Bridge, Chattanooga, public domain (openchattanooga/pic-cha).</footer>
+</body>
+</html>
